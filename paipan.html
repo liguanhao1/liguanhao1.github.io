@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>排盘 · 大六壬排盘占断</title>
+<meta name="description" content="大六壬在线排盘：填北京时间与经度，自动排出四柱、真太阳时、月将、天地盘、四课三传、十二天将与断语解读。">
+<link rel="canonical" href="https://liguanhao1.github.io/paipan.html">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="seal">壬</span><span><b>大六壬</b><small> 排盘占断</small></span></a>
+    <nav class="nav">
+      <a href="index.html" data-nav="home">首页</a>
+      <a href="paipan.html" data-nav="paipan">排盘</a>
+      <a href="guli.html" data-nav="guli">古例</a>
+      <a href="fangfa.html" data-nav="fangfa">方法</a>
+      <a href="pro.html" data-nav="pro">专业版</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="page-head">
+    <div class="eyebrow">起课</div>
+    <h1 class="page-title">大六壬 · 排盘</h1>
+    <p class="page-sub">填起念问事那一刻的北京时间与所在经度（东经），选占事类别后点「起课」。第一次用，可直接点「试一个示例」看完整结果。</p>
+  </div>
+
+  <form id="form" class="card form-card no-print" autocomplete="off">
+    <div class="fgrid">
+      <label class="field">公历日期（北京时）<input type="date" id="date" required></label>
+      <label class="field">时间（北京时）<input type="time" id="time" required></label>
+      <label class="field">经度（东经）<input type="number" id="lon" value="120" step="0.1" min="70" max="140"></label>
+      <label class="field check"><input type="checkbox" id="useTST" checked> 用真太阳时</label>
+      <label class="field">性别<select id="gender"><option value="m">男</option><option value="f">女</option></select></label>
+      <label class="field">出生年（公历，可空）<input type="number" id="birth" placeholder="如 1995"></label>
+      <label class="field">占事类别
+        <select id="cat">
+          <option value="general">综合 / 其他</option>
+          <option value="tianqi">天气（晴雨）</option>
+          <option value="shiwu">失物</option>
+          <option value="xunren">寻人</option>
+          <option value="chuxing">出行</option>
+          <option value="kaoshi">考试 / 文书</option>
+          <option value="qiucai">求财</option>
+          <option value="hunyin">婚姻 / 感情</option>
+          <option value="jibing">疾病</option>
+          <option value="guansi">官讼</option>
+          <option value="jianren">见人 / 约见</option>
+        </select>
+      </label>
+      <label class="field" id="subqLabel" style="display:none">子类<select id="subq"></select></label>
+      <label class="field check"><input type="checkbox" id="adv"> 分歧选项</label>
+      <label class="field wide">事项简述（可选）<input type="text" id="question" placeholder="如：问本月求职结果如何"></label>
+    </div>
+    <div class="fgrid" id="advbox" style="display:none;margin-top:12px">
+      <label class="field">贵人起例
+        <select id="guirenStyle">
+          <option value="standard">通行六壬表（甲戊庚牛羊…，壬癸巳卯）</option>
+          <option value="alt">御定六壬直指 · 阳贵阴贵表（异说）</option>
+        </select>
+      </label>
+      <label class="field">涉害取用
+        <select id="shMode">
+          <option value="depth">古法 · 数涉害深浅（《六壬大全》课经）</option>
+          <option value="znj">《指南》法 · 只取孟仲季（不数深浅）</option>
+        </select>
+      </label>
+      <label class="field">涉害起点
+        <select id="shStart">
+          <option value="exclude">不含起临位（《六壬大全》算例、「断案」原书口径）</option>
+          <option value="include">含起临位（《御定六壬直指》《大六壬探原》表）</option>
+        </select>
+      </label>
+      <div class="field wide hint" style="margin-top:0">贵人：昼贵用卯至申，夜贵用酉至寅；贵人临亥至辰顺布、巳至戌逆布。涉害两派在 720 课中约 17 课三传不同；起点口径 6 课不同。</div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn primary">起课</button>
+      <button type="button" class="btn" id="demoBtn">试一个示例</button>
+      <button type="button" class="btn" id="nowBtn">此刻</button>
+      <span class="sep"></span>
+      <button type="button" class="btn sm" id="copyBtn">复制文本结果</button>
+      <button type="button" class="btn sm" id="printBtn">打印 / 存 PDF</button>
+    </div>
+    <div class="hint">经度提示：北京 116.4 · 上海 121.5 · 广州 113.3 · 成都 104.1 · 西安 108.9 · 哈尔滨 126.6。真太阳时 = 北京时间 + (经度−120)×4 分 + 均时差。日期范围 1900–2100；出生年若在立春前，请填上一年。</div>
+  </form>
+
+  <div id="out" class="res"></div>
+  <pre id="txt" style="display:none"></pre>
+
+  <section class="card pro-teaser no-print">
+    <div class="pt-main">
+      <h3>想要更深的逐条详解？</h3>
+      <p>专业版（筹备中）：详批报告 PDF 导出 · AI 逐条深读 · 古例对照 · 多课存档。<span class="muted">现阶段以上功能免费开放。</span></p>
+    </div>
+    <a class="btn sm" href="pro.html">了解专业版 →</a>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div><b>说明：</b>本站按《大六壬指南》《六壬大全》等通行口径编程序，属传统术数文化整理。断语为规则引擎按古籍条文机械加权的结果，<b>不是事实预测，不构成任何决策依据</b>，请勿用于医疗、法律、投资等现实决定。</div>
+    <div><a href="index.html">首页</a> · <a href="guli.html">古例</a> · <a href="fangfa.html">方法与口径</a> · <a href="pro.html">专业版</a></div>
+    <div>© 2026 大六壬排盘 · 传统术数文化研究工具</div>
+  </div>
+</footer>
+
+<script src="assets/solar_terms_table.js"></script>
+<script src="assets/astro.js"></script>
+<script src="assets/liuren.js"></script>
+<script src="assets/judge.js"></script>
+<script src="assets/pan.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/ui.js"></script>
+</body>
+</html>
