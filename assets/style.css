@@ -175,13 +175,21 @@ section.block { padding: 26px 0; }
 .keti-box p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
 
 /* 断语 */
-.verdict-band { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(90deg, rgba(156, 58, 41, .06), transparent); }
-.verdict-band .v-label { font: 700 24px/1.2 var(--font-serif); letter-spacing: 2px; }
-.verdict-band .v-score { color: var(--muted); font-size: 13px; }
-.v-吉 { color: var(--good); } .v-偏吉 { color: #2f7a4a; } .v-平 { color: #6b6458; } .v-偏凶 { color: #9a5a1f; } .v-凶 { color: var(--bad); }
+.verdict-band { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: linear-gradient(90deg, rgba(156, 58, 41, .06), transparent); }
+.verdict-band .v-tag { font-size: 12px; padding: 2px 9px; border-radius: 20px; background: #f3ecdc; border: 1px solid var(--line); color: var(--ink-2); letter-spacing: 1px; }
+.verdict-band .v-label { font: 700 22px/1.2 var(--font-serif); letter-spacing: 2px; }
+.verdict-band .v-count { font-size: 14px; color: var(--ink-2); }
+.verdict-band .v-count b { color: var(--cinnabar); font-size: 16px; }
+.verdict-band .v-score { color: var(--muted); font-size: 12.5px; }
+.v-偏利 { color: var(--good); } .v-略利 { color: #2f7a4a; } .v-平 { color: #6b6458; } .v-略不利 { color: #9a5a1f; } .v-偏不利 { color: var(--bad); }
 .vbar { display: flex; gap: 3px; margin-left: auto; }
 .vbar span { font-size: 11.5px; padding: 2px 8px; border-radius: 20px; border: 1px solid var(--line); color: var(--muted); }
 .vbar span.on { background: var(--ink); color: #fff7ea; border-color: var(--ink); }
+.ind-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 22px; }
+.ind-cols .ind-col h3 { margin-top: 14px; }
+.judge-note-line { margin: 14px 0 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+@media (max-width: 700px) { .ind-cols { grid-template-columns: 1fr; gap: 0; } }
+#res-anchor { scroll-margin-top: 70px; }
 .summary-box { margin: 12px 0 4px; padding: 12px 14px; border-left: 3px solid var(--cinnabar); background: rgba(156, 58, 41, .05); border-radius: 0 10px 10px 0; line-height: 1.85; font-size: 14.5px; }
 .res-sec h3 { font: 600 15px/1.4 var(--font-serif); margin: 16px 0 4px; letter-spacing: 1px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; padding: 0; list-style: none; }

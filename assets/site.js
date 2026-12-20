@@ -1,7 +1,7 @@
 // 全站通用：导航高亮、toast、首页示例盘、专业版按钮
 (function () {
   const seg = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  const map = { 'index.html': 'home', '': 'home', 'paipan.html': 'paipan', 'guli.html': 'guli', 'fangfa.html': 'fangfa', 'pro.html': 'pro' };
+  const map = { 'index.html': 'home', '': 'home', 'paipan.html': 'paipan', 'dupan.html': 'dupan', 'guli.html': 'guli', 'fangfa.html': 'fangfa', 'pro.html': 'pro' };
   const key = map[seg] || 'home';
   document.querySelectorAll('.nav a').forEach(a => { if (a.getAttribute('data-nav') === key) a.classList.add('active'); });
 
@@ -44,7 +44,7 @@
       const fp = LRAstro.fourPillars(2026, 12, 20, 10, 0, 120, true);
       const ch = LRLiuren.buildChart(fp, {});
       LRJudge.judgeChart(ch, { cat: 'general', subq: '', gender: 'm', birth: 1995, question: '' });
-      hp.innerHTML = LRPan.svg(ch, fp);
+      hp.innerHTML = LRPan.svg(ch, fp, { maxSs: 1 });
     } catch (e) { console.error(e); }
   }
 })();

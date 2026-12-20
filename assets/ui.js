@@ -138,22 +138,28 @@
 
   function renderJudge(r) {
     const jd = r.jd;
-    const lv = ['凶', '偏凶', '平', '偏吉', '吉'];
+    const lv = ['偏不利', '略不利', '平', '略利', '偏利'];
     const bar = `<div class="vbar">${lv.map(v => `<span class="${v === jd.verdict ? 'on' : ''}">${v}</span>`).join('')}</div>`;
-    const ind = jd.indicators.map(it => {
-      const cls = it.pts > 0 ? 'good' : it.pts < 0 ? 'bad' : 'zero';
+    const pos = jd.indicators.filter(it => it.pts > 0).sort((a, b) => b.pts - a.pts);
+    const neg = jd.indicators.filter(it => it.pts < 0).sort((a, b) => a.pts - b.pts);
+    const item = it => {
       const sign = it.pts > 0 ? '+' : '';
-      return `<li><span class="pts ${cls}">${sign}${it.pts}</span><span>${esc(it.text)}${it.src ? ` <span class="src">〔${esc(it.src)}〕</span>` : ''}</span></li>`;
-    }).join('');
+      return `<li><span class="pts ${it.pts > 0 ? 'good' : 'bad'}">${sign}${it.pts}</span><span>${esc(it.text)}${it.src ? ` <span class="src">〔${esc(it.src)}〕</span>` : ''}</span></li>`;
+    };
     const ys = (jd.yaoshen || []).map(x => `<li class="chip">${esc(x)}</li>`).join('');
     return `<div class="verdict-band">
+        <span class="v-tag">条文倾向</span>
         <span class="v-label v-${esc(jd.verdict)}">${esc(jd.verdict)}</span>
-        <span class="v-score">规则加权得分 ${jd.score > 0 ? '+' : ''}${jd.score}</span>${bar}
+        <span class="v-count"><b>${pos.length}</b> 条有利 ｜ <b>${neg.length}</b> 条不利</span>
+        <span class="v-score">条文加权净分 ${jd.score > 0 ? '+' : ''}${jd.score} · 规则引擎，不是预测</span>${bar}
       </div>
       ${jd.summary ? `<div class="summary-box">${esc(jd.summary)}</div>` : ''}
       ${ys ? `<h3>类神</h3><ul class="chips">${ys}</ul>` : ''}
-      <h3>依据</h3>
-      <ul class="ind-list">${ind || '<li class="muted">无条文命中</li>'}</ul>
+      <div class="ind-cols">
+        <div class="ind-col"><h3>有利条文（${pos.length}）</h3><ul class="ind-list">${pos.map(item).join('') || '<li class="muted">无</li>'}</ul></div>
+        <div class="ind-col"><h3>不利条文（${neg.length}）</h3><ul class="ind-list">${neg.map(item).join('') || '<li class="muted">无</li>'}</ul></div>
+      </div>
+      <p class="judge-note-line">注：以上为规则引擎按古籍条文机械加权的条文对照，不是事实预测，不构成医疗、法律、投资等决策依据。</p>
       ${jd.note ? `<details><summary>断法说明 / 出处</summary><div class="small">${jd.note}</div></details>` : ''}`;
   }
 
@@ -181,7 +187,7 @@
     add('天地盘', renderPan(r));
     add('四课', renderSike(r));
     add('三传与课体', renderChuan(r));
-    add('断语与解读 <span class="ksub" style="font:400 12.5px var(--font-sans);color:var(--muted)">规则引擎</span>', renderJudge(r));
+    add('条文对照与白话小结 <span class="ksub" style="font:400 12.5px var(--font-sans);color:var(--muted)">规则引擎 · 非预测</span>', renderJudge(r));
     const ex = renderExtras(r);
     if (ex) add('年命 · 神煞 · 出处', ex);
     out.innerHTML = secs.join('');
@@ -204,10 +210,13 @@
     L.push(`三传：${chart.chuan.map(x => `${x.pos} ${x.gan || ''}${x.zhiName}(${x.jiang} ${x.liuqin}${x.kong ? ' 空' : ''})`).join(' → ')}`);
     L.push(`课体：${chart.sanchuan.keti}（${chart.sanchuan.method}·${chart.sanchuan.sub || ''}）`);
     L.push('');
-    L.push(`【断语 · ${jd.catName}】倾向：${jd.verdict}（${jd.score > 0 ? '+' : ''}${jd.score}）`);
+    L.push(`【条文对照 · ${jd.catName}】条文倾向：${jd.verdict}（有利 ${jd.posCount} 条 / 不利 ${jd.negCount} 条；加权净分 ${jd.score > 0 ? '+' : ''}${jd.score}；规则引擎，不是预测）`);
     if (jd.summary) L.push(jd.summary);
     (jd.yaoshen || []).forEach(x => L.push('类神：' + x));
-    (jd.indicators || []).forEach(it => L.push(`  ${it.pts > 0 ? '+' : ''}${it.pts}  ${it.text}`));
+    L.push('有利条文：');
+    (jd.indicators || []).filter(it => it.pts > 0).forEach(it => L.push(`  +${it.pts}  ${it.text}${it.src ? '〔' + it.src + '〕' : ''}`));
+    L.push('不利条文：');
+    (jd.indicators || []).filter(it => it.pts < 0).forEach(it => L.push(`  ${it.pts}  ${it.text}${it.src ? '〔' + it.src + '〕' : ''}`));
     if (jd.nianming) L.push('年命：' + (jd.nianming.benmingText || '') + (jd.nianming.xingnianText ? '；' + jd.nianming.xingnianText : ''));
     L.push('');
     L.push('（传统术数文化整理，仅供自省，不构成决策依据）');
@@ -242,7 +251,8 @@
       const r = compute(inp);
       current = r;
       render(r);
-      $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const anchor = $('res-anchor') || $('out');
+      anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (err) {
       $('out').innerHTML = `<section class="card res-sec"><h2><span class="no">!</span>出错</h2><pre class="small">${esc(err && err.stack || err)}</pre></section>`;
       console.error(err);

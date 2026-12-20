@@ -76,6 +76,7 @@ const html = `<!doctype html>
     <nav class="nav">
       <a href="../index.html">首页</a>
       <a href="../paipan.html">排盘</a>
+      <a href="../dupan.html">读盘</a>
       <a href="../guli.html">古例</a>
       <a href="../fangfa.html">方法</a>
       <a href="../pro.html">专业版</a>
@@ -102,7 +103,7 @@ ${trs}
 <footer class="site-foot">
   <div class="wrap">
     <div>本页由 <code>node check/build_720_html.js</code> 生成；对拍 <code>node check/cmp720.js</code>；表格数据另见 <code>check/out_720.csv</code>。</div>
-    <div><a href="../index.html">首页</a> · <a href="../paipan.html">排盘</a> · <a href="../fangfa.html">方法与口径</a> · <a href="https://github.com/liguanhao1/liguanhao1.github.io">源码仓库</a></div>
+    <div><a href="../index.html">首页</a> · <a href="../paipan.html">排盘</a> · <a href="../dupan.html">读盘</a> · <a href="../fangfa.html">方法与口径</a> · <a href="https://github.com/liguanhao1/liguanhao1.github.io/issues">反馈 / 纠错</a> · <a href="https://github.com/liguanhao1/liguanhao1.github.io">源码仓库</a></div>
   </div>
 </footer>
 <script src="../assets/site.js"></script>
