@@ -19,6 +19,24 @@
     toast('专业版筹备中：目前全部功能免费开放，上线后将在此接入微信支付。');
   }));
 
+  // 天地盘：点按 / 回车任一宫 → 弹出释义（天将白话、旬空、神煞、地盘）
+  function palaceTip(ev) {
+    const g = ev.target && ev.target.closest ? ev.target.closest('.pan-svg g[data-tip]') : null;
+    if (!g) return;
+    if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
+    if (ev.type === 'keydown') ev.preventDefault();
+    toast(g.getAttribute('data-tip') || '');
+  }
+  document.addEventListener('click', palaceTip);
+  document.addEventListener('keydown', palaceTip);
+
+  // 方法页目录：手机端默认折叠
+  try {
+    if (window.matchMedia && window.matchMedia('(max-width: 560px)').matches) {
+      document.querySelectorAll('details.toc-fold').forEach(d => { d.open = false; });
+    }
+  } catch (e) { /* ignore */ }
+
   // 首页示例盘
   const hp = document.getElementById('hero-pan');
   if (hp) {

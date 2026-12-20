@@ -21,7 +21,7 @@
     tianqi: [['雨', '问雨'], ['晴', '问晴']],
     shiwu: [['一般', '一般失物'], ['钱财', '钱财'], ['衣物', '衣物'], ['文书', '文书'], ['首饰', '金银首饰'], ['车', '舟车'], ['木器', '木器'], ['其他', '其他']],
     xunren: [['其他', '所寻：不限'], ['父母', '父母'], ['配偶', '配偶'], ['子女', '子女'], ['兄弟朋友', '兄弟朋友']],
-    kaoshi: [['一般', '一般考试 / 文书'], ['功名', '功名（会试殿试类）']],
+    kaoshi: [['一般', '一般考试／文书'], ['功名', '功名（会试殿试类）']],
   };
   function updateSubq() {
     const opts = SUBQ_OPTS[$('cat').value];
@@ -32,6 +32,23 @@
   }
   $('cat').addEventListener('change', updateSubq);
   updateSubq();
+
+  // 城市 → 经度 快捷选择；手动改经度时反查城市
+  function syncCityFromLon() {
+    const sel = $('city'); if (!sel) return;
+    const v = String(parseFloat($('lon').value));
+    const hit = [...sel.options].find(o => o.value === v);
+    sel.value = hit ? hit.value : 'custom';
+  }
+  if ($('city')) {
+    $('city').addEventListener('change', () => {
+      const v = $('city').value;
+      if (v && v !== 'custom') $('lon').value = v;
+      else if ($('adv')) { $('adv').checked = true; $('advbox').style.display = ''; $('lon').focus(); }
+    });
+    $('lon').addEventListener('input', syncCityFromLon);
+    syncCityFromLon();
+  }
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -87,8 +104,9 @@
 
   function renderPan(r) {
     const { chart, fp } = r;
-    return `<div class="pan-wrap">${LRPan.svg(chart, fp)}</div>
-      <div class="pan-legend">外圈为地盘十二支（子在下方、午在上方）｜ 每宫：天将 · 遁干+天盘支 · 神煞 ｜ <span style="color:var(--cinnabar)">朱框</span> = 四课上神 ｜ <span style="color:var(--bad)">红</span> = 旬空</div>`;
+    return `<div class="pan-tools no-print"><button type="button" class="btn sm" data-pan-zoom aria-pressed="false">放大查看</button><span class="muted small">手机上可左右滑动或横屏查看；点按任一宫看天将释义</span></div>
+      <div class="pan-wrap">${LRPan.svg(chart, fp)}</div>
+      <div class="pan-legend">外圈为地盘十二支（子在下方、午在上方）｜ 每宫自上而下：天将 · 遁干+天盘支 · 神煞 · 地盘 ｜ <span style="color:var(--cinnabar)">朱框</span> = 四课上神 ｜ <span style="color:var(--bad)">红「空」</span> = 旬空 ｜ 点按任一宫看天将白话释义</div>`;
   }
 
   function renderSike(r) {
@@ -146,7 +164,9 @@
       parts.push(`<div class="facts" style="margin-bottom:10px"><div><b>本命</b><span>${esc(nm.benmingText || '')}</span></div>${nm.xingnianText ? `<div><b>行年</b><span>${esc(nm.xingnianText)}</span></div>` : ''}</div>`);
     }
     if (r.chart.shensha && r.chart.shensha.list && r.chart.shensha.list.length) {
-      parts.push(`<ul class="chips">${r.chart.shensha.list.map(x => `<li class="chip" title="${esc(x.note || '')}">${esc(x.name)} · ${esc(x.zhiNames)}</li>`).join('')}</ul>`);
+      const list = r.chart.shensha.list;
+      parts.push(`<ul class="chips">${list.map(x => `<li class="chip" title="${esc(x.note || '')}">${esc(x.name)} · ${esc(x.zhiNames)}</li>`).join('')}</ul>`);
+      parts.push(`<details class="ss-legend"><summary>神煞释义（${list.length} 项，含白话说明）</summary><ul class="ss-legend-list">${list.map(x => `<li><b>${esc(x.name)}</b>（${esc(x.zhiNames)}）<span class="muted">${esc(x.note || '')}</span></li>`).join('')}</ul></details>`);
     }
     parts.push(`<details><summary>方法说明（口径 / 出处）</summary><div class="small">${(r.jd.methodNote || '').replace(/\n/g, '<br>')}</div></details>`);
     return parts.join('');
@@ -230,11 +250,24 @@
   }
   $('form').addEventListener('submit', ev => { ev.preventDefault(); run(); });
 
+  // 天地盘放大 / 恢复（结果区每次起课会重绘，用事件委托）
+  $('out').addEventListener('click', ev => {
+    const btn = ev.target.closest ? ev.target.closest('[data-pan-zoom]') : null;
+    if (!btn) return;
+    const sec = btn.closest('.res-sec');
+    const wrap = sec && sec.querySelector('.pan-wrap');
+    if (!wrap) return;
+    const on = wrap.classList.toggle('zoom');
+    btn.textContent = on ? '恢复大小' : '放大查看';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
   // 一个示例：直接看完整结果
   function fillDemo() {
     $('date').value = '2026-12-20';
     $('time').value = '10:00';
     $('lon').value = '120';
+    syncCityFromLon();
     $('useTST').checked = true;
     $('gender').value = 'm';
     $('birth').value = '1995';

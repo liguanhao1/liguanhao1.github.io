@@ -57,24 +57,24 @@ const LRJudge = (() => {
       for (const z of arr) byZhi[z].push({ name, note: note || '' });
     }
     const sg = sanheGroup(dayZhi), sgM = sanheGroup(monthZhi), se = seasonOf(monthZhi);
-    add('驿马', L.yima(dayZhi), '日支三合头冲');
-    add('天马', tianma(monthZhi), '月煞：正月午顺行六阳');
-    add('桃花', [9, 6, 3, 0][sg], '咸池（日支）');
-    add('劫煞', [5, 2, 11, 8][sg], '');
-    add('灾煞', [6, 3, 0, 9][sg], '');
-    add('日禄', [2, 3, 5, 6, 5, 6, 8, 9, 11, 0][dayGan], '');
-    add('日德', RIDE[dayGan], '');
-    add('天医', tianyi(monthZhi), '正月辰顺行');
-    add('地医', diyi(monthZhi), '天医对冲');
-    add('月破', yuepo(monthZhi), '月建相冲');
-    add('月德', YUEDE_ZHI[sgM], '正月巳逆行四孟');
-    add('天德', TIANDE_ZHI[mod(monthZhi - 2, 12)], '');
-    add('天诏', tianzhao(monthZhi), '正月亥顺行十二');
-    add('天喜', JI_XI[se], '季煞');
-    add('皇书', HUANG_SHU[se], '季煞');
-    add('旬丁', chart.xun.xunDing, '旬内丁神（丁马）');
-    add('旬仪', chart.xun.xunYi, '旬首支');
-    add('旬癸', chart.xun.xunGui, '闭口');
+    add('驿马', L.yima(dayZhi), '驿马：主出行、迁动、走失；日支三合头冲');
+    add('天马', tianma(monthZhi), '天马：主出行、迁动；月煞，正月午顺行六阳');
+    add('桃花', [9, 6, 3, 0][sg], '桃花（咸池）：主情缘、酒色、喜庆；日支三合');
+    add('劫煞', [5, 2, 11, 8][sg], '劫煞：凶神，主劫夺、损耗；日支三合');
+    add('灾煞', [6, 3, 0, 9][sg], '灾煞：凶神，主灾病、意外；日支三合');
+    add('日禄', [2, 3, 5, 6, 5, 6, 8, 9, 11, 0][dayGan], '日禄：日干之禄，主财禄、俸给');
+    add('日德', RIDE[dayGan], '日德：吉神，主福泽、解厄');
+    add('天医', tianyi(monthZhi), '天医：主医药、治病；正月辰顺行');
+    add('地医', diyi(monthZhi), '地医：天医对冲，亦主医药');
+    add('月破', yuepo(monthZhi), '月破：与月建相冲，主破散、不合');
+    add('月德', YUEDE_ZHI[sgM], '月德：吉神，主福德、解厄；正月巳逆行四孟');
+    add('天德', TIANDE_ZHI[mod(monthZhi - 2, 12)], '天德：吉神，主福佑、解厄');
+    add('天诏', tianzhao(monthZhi), '天诏：主诏命、文书、征召；正月亥顺行十二');
+    add('天喜', JI_XI[se], '天喜：吉神，主喜庆、婚姻；季煞');
+    add('皇书', HUANG_SHU[se], '皇书：主诏命、文书、功名；季煞');
+    add('旬丁', chart.xun.xunDing, '旬丁（丁马）：主变动、信息；旬内丁神');
+    add('旬仪', chart.xun.xunYi, '旬仪：旬首支，主仪礼、贵人');
+    add('旬癸', chart.xun.xunGui, '旬癸（闭口）：主闭塞、隐情');
     return { list, byZhi };
   }
 
@@ -307,7 +307,7 @@ const LRJudge = (() => {
   // ========== 十类占事 ==========
   const CATS = {
     general: {
-      name: '综合 / 其他',
+      name: '综合／其他',
       judge(c) {},
     },
 
@@ -456,7 +456,7 @@ const LRJudge = (() => {
     },
 
     kaoshi: {
-      name: '考试 / 文书',
+      name: '考试／文书',
       judge(c) {
         const gongming = c.inp.subq === '功名';
         const fumu = c.branchesOfLq('父母'), guangui = c.branchesOfLq('官鬼');
@@ -524,7 +524,7 @@ const LRJudge = (() => {
     },
 
     hunyin: {
-      name: '婚姻 / 感情',
+      name: '婚姻／感情',
       judge(c) {
         const male = c.inp.gender === 'm';
         const dui = male ? c.branchesOfLq('妻财') : c.branchesOfLq('官鬼');
@@ -631,7 +631,7 @@ const LRJudge = (() => {
     },
 
     jianren: {
-      name: '见人 / 约见',
+      name: '见人／约见',
       judge(c) {
         c.yaoshen.push(`我＝干上神 ${ZHI[c.ganShang]}；彼＝支上神 ${ZHI[c.zhiShang]}；天乙所乘 ${ZHI[c.chart.tianjiang.gui]}`);
         // 天乙所乘神 生合/刑冲克日干
