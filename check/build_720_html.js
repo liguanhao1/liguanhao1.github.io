@@ -57,6 +57,18 @@ const html = `<!doctype html>
 <title>720 课对拍表 · 大六壬排盘占断</title>
 <meta name="description" content="大六壬 60 日 × 12 相对天地盘共 720 课，本程序与独立 Python 第二实现在三种涉害口径下的逐条对拍表。">
 <link rel="canonical" href="https://liguanhao1.github.io/check/720.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="大六壬排盘占断">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="720 课对拍表 · 大六壬排盘占断">
+<meta property="og:description" content="大六壬 60 日 × 12 相对天地盘共 720 课，本程序与独立 Python 第二实现在三种涉害口径下的逐条对拍表。">
+<meta property="og:url" content="https://liguanhao1.github.io/check/720.html">
+<meta property="og:image" content="https://liguanhao1.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="大六壬排盘占断：示例天地盘与站名">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://liguanhao1.github.io/assets/og.png">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/style.css">
 <style>

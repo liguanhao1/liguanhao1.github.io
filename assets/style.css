@@ -219,6 +219,8 @@ pre#txt { white-space: pre-wrap; font-size: 12.5px; background: #fffdf8; border:
 /* ---------- 古例 ---------- */
 .ex-list { display: grid; grid-template-columns: 1fr; gap: 14px; }
 .ex-card { display: grid; grid-template-columns: 48px 1fr; gap: 14px; }
+.ex-card[id] { scroll-margin-top: 70px; }
+.guli-toc { margin: 0 0 16px; }
 .ex-no { font: 700 26px/1.2 var(--font-serif); color: var(--cinnabar); text-align: center; padding-top: 2px; }
 .ex-head h3 { margin: 0; font: 700 19px/1.4 var(--font-serif); letter-spacing: .5px; }
 .ex-head .meta { color: var(--muted); font-size: 13px; }

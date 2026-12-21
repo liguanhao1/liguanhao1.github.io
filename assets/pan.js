@@ -49,7 +49,10 @@
     const rings = `<circle class="ring" cx="${cx}" cy="${cy}" r="292"/>
     <circle class="ring dash" cx="${cx}" cy="${cy}" r="130"/>
     <circle class="ring" cx="${cx}" cy="${cy}" r="112"/>`;
-    return `<svg class="pan-svg" viewBox="0 0 640 640" role="img" aria-label="大六壬天地盘"><g>${rings}</g>${cells}${center}</svg>`;
+    const pillars = `${fp.year.gz}年 ${fp.month.gz}月 ${fp.day.gz}日 ${fp.hour.gz}时`;
+    const yjLabel = fp.yuejiang && fp.yuejiang.label ? fp.yuejiang.label : '';
+    const aria = `大六壬天地盘：${pillars}${yjLabel ? '，' + yjLabel : ''}${keti ? '，' + keti : ''}`;
+    return `<svg class="pan-svg" viewBox="0 0 640 640" role="img" aria-label="${esc(aria)}"><g>${rings}</g>${cells}${center}</svg>`;
   }
   window.LRPan = { svg };
 })();
