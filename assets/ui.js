@@ -106,7 +106,7 @@
     const { chart, fp } = r;
     return `<div class="pan-tools no-print"><button type="button" class="btn sm" data-pan-zoom aria-pressed="false">放大查看</button><span class="muted small">手机上可左右滑动或横屏查看；点按任一宫看天将释义</span></div>
       <div class="pan-wrap">${LRPan.svg(chart, fp)}</div>
-      <div class="pan-legend">外圈为地盘十二支（子在下方、午在上方）｜ 每宫自上而下：天将 · 遁干+天盘支 · 神煞 · 地盘 ｜ <span style="color:var(--cinnabar)">朱框</span> = 四课上神 ｜ <span style="color:var(--bad)">红「空」</span> = 旬空 ｜ 点按任一宫看天将白话释义</div>`;
+      <div class="pan-legend">外圈为地盘十二支（子在下方、午在上方）｜ 每宫自上而下：天将 · 遁干+天盘支 · 神煞 · 地盘 ｜ <span style="color:var(--cinnabar)">朱框＋左上角「课」字</span> = 四课上神 ｜ <span style="color:var(--bad)">「空」字</span> = 旬空 ｜ 点按任一宫看天将白话释义</div>`;
   }
 
   function renderSike(r) {

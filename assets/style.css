@@ -142,7 +142,8 @@ section.block { padding: 26px 0; }
 .pan-svg .t-kong { fill: var(--bad); font-weight: 700; }
 .pan-svg .t-keti { font-family: var(--font-serif); font-weight: 700; font-size: 15px; fill: var(--cinnabar); }
 .pan-svg .pal { fill: #fffdf6; stroke: var(--line); stroke-width: 1.2; }
-.pan-svg .pal.mark { stroke: var(--cinnabar); stroke-width: 1.8; }
+.pan-svg .pal.mark { stroke: var(--cinnabar); stroke-width: 2.4; }
+.pan-svg .t-mark { font-family: var(--font-kai); font-weight: 700; font-size: 11px; fill: var(--cinnabar); }
 .pan-svg .ring { fill: none; stroke: var(--line-2); stroke-width: 1; }
 .pan-svg .ring.dash { stroke-dasharray: 2 6; stroke: var(--cinnabar); opacity: .35; }
 .pan-svg .disk { fill: #f8f2e3; stroke: var(--line-2); }

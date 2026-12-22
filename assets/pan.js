@@ -23,16 +23,19 @@
       const ssList = ssByZhi && ssByZhi[t] ? ssByZhi[t] : [];
       const ssArr = ssList.map(z => z.name);
       const ss = ssArr.slice(0, opts.maxSs == null ? 2 : opts.maxSs).join(' ');
-      const mark = sikeTops.has(t) ? ' mark' : '';
+      const isSike = sikeTops.has(t);
+      const mark = isSike ? ' mark' : '';
       const tips = [];
       if (j) tips.push(`天将 ${j}${brief[j] ? '：' + brief[j] : ''}`);
       tips.push(`天盘 ${ZHI[t]}${dg ? '（遁干 ' + dg + '）' : ''}${isKong ? ' · 旬空' : ''}`);
+      if (isSike) tips.push('四课上神');
       if (ssList.length) tips.push('神煞 ' + ssList.map(z => z.note || z.name).join('；'));
       tips.push(`地盘 ${ZHI[i]}`);
       const tip = tips.join(' ｜ ');
       cells += `<g class="pal-g" data-tip="${esc(tip)}" tabindex="0" role="button" aria-label="${esc(tip)}">
       <title>${esc(tip)}</title>
       <rect class="pal${mark}" x="${(x - W / 2).toFixed(1)}" y="${(y - H / 2).toFixed(1)}" width="${W}" height="${H}" rx="12"/>
+      ${isSike ? `<text class="t-mark" x="${(x - W / 2 + 8).toFixed(1)}" y="${(y - H / 2 + 15).toFixed(1)}" text-anchor="start">课</text>` : ''}
       <text class="t-jiang" x="${x.toFixed(1)}" y="${(y - 32).toFixed(1)}" text-anchor="middle">${esc(j || '')}</text>
       <text class="t-gz${isKong ? ' t-kong' : ''}" x="${x.toFixed(1)}" y="${(y + 2).toFixed(1)}" text-anchor="middle">${dg ? `<tspan class="t-gan">${dg}</tspan>` : ''}${ZHI[t]}${isKong ? '<tspan class="t-gan t-kong" dx="2">空</tspan>' : ''}</text>
       <text class="t-ss" x="${x.toFixed(1)}" y="${(y + 21).toFixed(1)}" text-anchor="middle">${esc(ss)}</text>

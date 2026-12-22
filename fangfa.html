@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#9c3a29">
 <title>方法与口径 · 大六壬排盘占断</title>
 <meta name="description" content="大六壬排盘程序的口径、古籍出处、已知分歧与校验记录：起盘、九宗门、涉害、天将、神煞、断法引擎、720 课对拍。">
 <link rel="canonical" href="https://liguanhao1.github.io/fangfa.html">
@@ -19,7 +20,56 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://liguanhao1.github.io/assets/og.png">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "大六壬排盘默认采用什么起盘口径？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "输入北京时间；真太阳时＝北京时间＋4×(经度−120)分＋均时差。日界为 23:00 子初换日；年柱以立春交节时刻为界，月柱以十二节交节时刻为界，月将按十二中气交气时刻换将；天盘为月将加占时、顺布十二支；十干寄宫为甲寅、乙辰、丙戊巳、丁己未、庚申、辛戌、壬亥、癸丑。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "涉害有哪三种口径，差别是什么？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "三种口径为默认「古法数深浅·不含起临位」、含起临位、《指南》法·只取孟仲季。默认依据《六壬大全》课经算例与《六壬断案》原书；含起临位依据《御定六壬直指》《大六壬探原》表，与默认在 720 课中有 6 课三传不同；《指南》法不数深浅、直取临孟＞临仲＞临季，与默认有 17 课不同（含起临位时 23 课）。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "贵人表和昼夜分界怎么定？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "通行贵人起例（前字昼贵）为「甲戊庚牛羊，乙己鼠猴乡，丙丁猪鸡位，壬癸兔蛇藏，六辛逢马虎」；占时在卯至申用昼贵，酉至寅用夜贵；贵人临地盘亥子丑寅卯辰则顺布，临巳午未申酉戌则逆布。分歧开关「御定六壬直指·阳贵阴贵表」与通行表在甲、乙、丙、辛、壬五干上昼夜互换。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "排盘结果里的「条文倾向」是吉凶结论吗？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "不是。结果区以「有利条文／不利条文」两栏并列为主体，逐条列出加减分与古籍出处；「条文倾向」五档只是条文净分的概览标签，不是吉凶结论，也不是事实预测。规则权重为条文整理所得，未经古例统计校准。"
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "720 课对拍与古例回测的结果如何？",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "60 日 × 12 相对天地盘共 720 课，与独立的 Python 第二实现逐条对拍：默认、含起临位、《指南》法三种口径均 720/720 一致；《六壬断案》15 古例四课 15/15、三传 15/15，天将 13/15（另 2 例原书昼夜贵分界与通行相反，属原书口径）。"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="site-head">
