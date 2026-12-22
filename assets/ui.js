@@ -104,7 +104,7 @@
 
   function renderPan(r) {
     const { chart, fp } = r;
-    return `<div class="pan-tools no-print"><button type="button" class="btn sm" data-pan-zoom aria-pressed="false">放大查看</button><span class="muted small">手机上可左右滑动或横屏查看；点按任一宫看天将释义</span></div>
+    return `<div class="pan-tools no-print"><button type="button" class="btn sm" data-pan-zoom aria-pressed="false">放大查看</button><button type="button" class="btn sm" data-pan-png>导出盘面图片</button><span class="muted small">手机上可左右滑动或横屏查看；点按任一宫看天将释义</span></div>
       <div class="pan-wrap">${LRPan.svg(chart, fp)}</div>
       <div class="pan-legend">外圈为地盘十二支（子在下方、午在上方）｜ 每宫自上而下：天将 · 遁干+天盘支 · 神煞 · 地盘 ｜ <span style="color:var(--cinnabar)">朱框＋左上角「课」字</span> = 四课上神 ｜ <span style="color:var(--bad)">「空」字</span> = 旬空 ｜ 点按任一宫看天将白话释义</div>`;
   }
@@ -244,25 +244,32 @@
     }
   });
 
-  function run() {
+  function run(opts) {
     try {
       const inp = readForm();
       if (!inp.y || isNaN(inp.y)) return;
       const r = compute(inp);
       current = r;
       render(r);
-      const anchor = $('res-anchor') || $('out');
-      anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!opts || opts.scroll !== false) {
+        const anchor = $('res-anchor') || $('out');
+        anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     } catch (err) {
-      $('out').innerHTML = `<section class="card res-sec"><h2><span class="no">!</span>出错</h2><pre class="small">${esc(err && err.stack || err)}</pre></section>`;
       console.error(err);
+      $('out').innerHTML = `<section class="card res-sec"><h2><span class="no">!</span>起课失败</h2>
+        <p>请检查输入：日期是否在 1900–2100 年之间、时间是否填全、经度是否在 -180 到 180 之间；确认后再点一次「起课」。</p>
+        <details><summary class="small">技术细节（反馈时可附上）</summary><pre class="small">${esc(String(err && err.stack || err))}</pre></details>
+      </section>`;
     }
   }
-  $('form').addEventListener('submit', ev => { ev.preventDefault(); run(); });
+  $('form').addEventListener('submit', ev => { ev.preventDefault(); run(); syncUrl(); });
 
-  // 天地盘放大 / 恢复（结果区每次起课会重绘，用事件委托）
+  // 天地盘：放大 / 恢复、导出 PNG（结果区每次起课会重绘，用事件委托）
   $('out').addEventListener('click', ev => {
-    const btn = ev.target.closest ? ev.target.closest('[data-pan-zoom]') : null;
+    if (!ev.target.closest) return;
+    if (ev.target.closest('[data-pan-png]')) { exportPanPng(); return; }
+    const btn = ev.target.closest('[data-pan-zoom]');
     if (!btn) return;
     const sec = btn.closest('.res-sec');
     const wrap = sec && sec.querySelector('.pan-wrap');
@@ -271,6 +278,100 @@
     btn.textContent = on ? '恢复大小' : '放大查看';
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+
+  // ---------- 本课可分享 / 可复现：把当前一课写进地址栏 ----------
+  const URL_FIELDS = ['date', 'time', 'lon', 'cat', 'subq', 'gender', 'birth', 'question', 'guirenStyle', 'shMode', 'shStart'];
+  const URL_CHECKS = ['useTST', 'adv'];
+  const PREF_FIELDS = ['lon', 'gender', 'birth', 'guirenStyle', 'shMode', 'shStart'];
+
+  function buildQuery() {
+    const q = new URLSearchParams();
+    URL_FIELDS.forEach(k => { const el = $(k); if (el && el.value !== '') q.set(k, el.value); });
+    URL_CHECKS.forEach(k => { const el = $(k); if (el && el.checked) q.set(k, '1'); });
+    return q.toString();
+  }
+  function syncUrl() {
+    const qs = buildQuery();
+    try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '')); } catch (e) { /* file:// 等不允许改写地址栏的环境，忽略 */ }
+  }
+  function restoreFromUrl() {
+    const q = new URLSearchParams(location.search);
+    if (!q.get('date') || !q.get('time')) return false;
+    const catEl = $('cat');
+    if (q.get('cat') && [...catEl.options].some(o => o.value === q.get('cat'))) { catEl.value = q.get('cat'); updateSubq(); }
+    URL_FIELDS.forEach(k => { const el = $(k); if (el && q.get(k) != null) el.value = q.get(k); });
+    URL_CHECKS.forEach(k => { const el = $(k); if (el) el.checked = q.get(k) === '1'; });
+    $('advbox').style.display = $('adv').checked ? '' : 'none';
+    syncCityFromLon();
+    return true;
+  }
+
+  // 没带参数时用 localStorage 记住常改的偏好（URL 参数优先）
+  const LS_KEY = 'lr-prefs-v1';
+  function loadPrefs() {
+    try {
+      const p = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      PREF_FIELDS.forEach(k => { const el = $(k); if (el && p[k] != null && p[k] !== '') el.value = p[k]; });
+      syncCityFromLon();
+    } catch (e) { /* 隐私模式等 localStorage 不可用时忽略 */ }
+  }
+  function savePrefs() {
+    try {
+      const p = {};
+      PREF_FIELDS.forEach(k => { const el = $(k); if (el) p[k] = el.value; });
+      localStorage.setItem(LS_KEY, JSON.stringify(p));
+    } catch (e) { /* ignore */ }
+  }
+  $('form').addEventListener('change', savePrefs);
+
+  const linkBtn = $('linkBtn');
+  if (linkBtn) linkBtn.addEventListener('click', async () => {
+    if (!current) { if (window.LRSite) LRSite.toast('先起课，再复制链接'); return; }
+    syncUrl();
+    const qs = buildQuery();
+    const url = location.href.split(/[?#]/)[0] + (qs ? '?' + qs : '');
+    try {
+      await navigator.clipboard.writeText(url);
+      if (window.LRSite) LRSite.toast('本课链接已复制：对方打开就是这一课');
+    } catch (e) {
+      if (window.LRSite) LRSite.toast('复制失败，请直接复制地址栏');
+    }
+  });
+
+  // ---------- 天地盘导出图片（SVG → canvas → PNG） ----------
+  function exportPanPng() {
+    const svg = $('out').querySelector('.pan-svg');
+    if (!svg || !current) { if (window.LRSite) LRSite.toast('先起课，再导出图片'); return; }
+    // 把 CSS 变量/类算出的最终样式内联进克隆，导出的图才带颜色
+    const clone = svg.cloneNode(true);
+    const PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing'];
+    const inline = (src, dst) => { const cs = getComputedStyle(src); dst.style.cssText = PROPS.map(p => p + ':' + cs.getPropertyValue(p)).join(';'); };
+    inline(svg, clone);
+    const srcEls = svg.querySelectorAll('*'), dstEls = clone.querySelectorAll('*');
+    for (let i = 0; i < srcEls.length; i++) inline(srcEls[i], dstEls[i]);
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    clone.setAttribute('width', '1280'); clone.setAttribute('height', '1280');
+    const img = new Image();
+    img.onload = () => {
+      const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 1280;
+      const c2 = cv.getContext('2d');
+      c2.fillStyle = getComputedStyle(document.body).backgroundColor || '#f4eee1';
+      c2.fillRect(0, 0, 1280, 1280);
+      c2.drawImage(img, 0, 0, 1280, 1280);
+      cv.toBlob(blob => {
+        if (!blob) { if (window.LRSite) LRSite.toast('生成图片失败，可改用「打印 / 存 PDF」'); return; }
+        const { fp } = current;
+        const a = document.createElement('a');
+        a.download = `大六壬-${fp.day.gz}日-${fp.hour.gz}时-${fp.yuejiang.label}.png`;
+        a.href = URL.createObjectURL(blob);
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        if (window.LRSite) LRSite.toast('盘面图片已导出（1280×1280 PNG）');
+      }, 'image/png');
+    };
+    img.onerror = () => { if (window.LRSite) LRSite.toast('生成图片失败，可改用「打印 / 存 PDF」'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone));
+  }
 
   // 一个示例：直接看完整结果
   function fillDemo() {
@@ -295,6 +396,8 @@
   if (demoBtn) demoBtn.addEventListener('click', () => { fillDemo(); $('form').requestSubmit(); });
   try {
     const q = new URLSearchParams(location.search);
-    if (q.get('demo')) { setTimeout(() => { fillDemo(); $('form').requestSubmit(); }, 60); }
+    if (q.get('demo')) setTimeout(() => { fillDemo(); $('form').requestSubmit(); }, 60);
+    else if (restoreFromUrl()) run({ scroll: false });
+    else loadPrefs();
   } catch (e) { /* ignore */ }
 })();
